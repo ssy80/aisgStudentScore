@@ -1,0 +1,100 @@
+Data exploration
+
+Insights:
+- Incorrect data type for n_male(float64), should be int64.
+- Incorrect data type for n_female(float64), should be int64.
+- Incorrect data type for age(float64), should be int64.
+- Feature direct_admission can be converted to binary 1 for yes, 0 for no.
+- Consider standardize all values in string to lowercases.
+- Drop index (identifier)
+- Consider converting gender to binary 1 for male, 0 for female
+- Conside converting tuition to binary 1 for yes, 0 for no.         
+- Consider adding a feature "hours_sleep" derive by "wake_time" - "sleep_time"
+- Consider adding a feature "class_size" derive from "n_male" + "n_female" + 1 (ownself)
+- Conside standardize all columns name, change to lower case for column "CCA" to "cca".
+- Consider converting "sleep_time", "wake_time" to datetime dtype.
+
+Insights:
+- need drop duplicated rows.
+
+
+Insights:
+- Invalid age detected (-5, -4), 5, 6, secondary students are unlikely to be below 13, consider imputing those invalid age.
+- Need drop duplicate row with same student_id.
+- Need convert Y to Yes, N to No for tuition feature.
+
+Insights:
+- Most students have 1 siblings.
+- Can consider adding a binary feature "has_sibling", 1 for yes, 0 for no, may be helpful.
+
+Insights:
+- The distribution is unimodal and roughly bell‑shaped.
+- No extreme outliers.
+- Median score around 60 - 80.
+- Distribution looks fairly smooth and continuous without clear outliers.
+
+Insights:
+- Some may not have male student in class, probably girl's school.
+- Most student have 10 - 20 males in class.
+- Some have extreme high number of males in class, probably boy's school.
+- Can consider adding a binaty feature "single_sex", 1 for single sex class, 0 for mixed class, may help in prediction.
+
+Insights:
+- The distribution is heavily right-skewed, may need log1p transform.
+- Most student in your dataset have a relatively small number of females in class (0-5).
+
+Insights:
+- Invalid age (-5, 5, 6), need transform the age to 15, 16.
+
+Insights:
+- almost all the students has some hours of tuition.
+- Most students have 5 - 10 hours of tuition.
+
+Insights:
+- Highly left skewed, may need log1p to transform.
+- Majority of the students has over 90% attendance rate.
+
+
+Insights:
+- Majority are not direct admission.
+
+
+Insights:
+- Roughly even between the CCAs.
+- Mixed letter case of CCAs name, lower case of the CCAs to resolve.
+
+
+Insights:
+- Slightly higher count for "auditory" learning_style.
+
+
+Insights:
+- Balance number of female, male students. 
+
+Insights:
+- Roughly count of students with tuition is 30% more than students without.
+- Convert to binary feature, No, N = 0, Yes, Y = 1.
+
+Insights:
+- Students taking private and public transport seems equal in count.
+- Less students walk to school.
+- Consider One-hot encoding for this feature.
+- Not a good predictor
+
+
+Insights:
+- All bag colors have similar counts.
+- Not going to be predictive.
+
+Insights:
+- Most students sleep before 23:30.
+- small numbers sleep at extreme late at 2 - 3am.
+- Those students that sleep after 00:30, did not do well in their exam.
+- May be a good predictor.
+
+
+Insights:
+- Balanced wake time hours.
+- Wake time hours does not affect scores.
+- Not a good predictor.
+

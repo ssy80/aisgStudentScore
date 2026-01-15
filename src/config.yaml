@@ -1,0 +1,175 @@
+data:
+  db_path: "data/score.db"
+  table_name: "score"
+  required_columns:
+  - 'index'
+  - 'number_of_siblings'
+  - 'direct_admission'
+  - 'CCA'
+  - 'learning_style'
+  - 'student_id'
+  - 'gender'
+  - 'tuition'
+  - 'final_test'
+  - 'n_male'
+  - 'n_female'
+  - 'age'
+  - 'hours_per_week'
+  - 'attendance_rate'
+  - 'sleep_time'
+  - 'wake_time'
+  - 'mode_of_transport'
+  - 'bag_color'
+
+preprocessing:
+  test_size: 0.2
+  random_state: 42
+  impute_strategy: "median"        # "mean", "median", "most_frequent", "constant"
+  column_mappings:
+    identifier:
+      index: 'index'
+      student_id: 'student_id'
+    target:
+      final_test: 'final_test'
+    categorical:
+      gender: 'gender'
+      tuition: 'tuition'
+      n_male: 'n_male'
+      n_female: 'n_female'
+      direct_admission: 'direct_admission'
+      CCA: 'cca'
+      learning_style: 'learning_style'
+      mode_of_transport: 'mode_of_transport'
+      bag_color: 'bag_color'
+    numerical:
+      age: 'age'
+      hours_per_week: 'hours_per_week'
+      attendance_rate: 'attendance_rate'
+      sleep_time: 'sleep_time'
+      wake_time: 'wake_time'
+      number_of_siblings: 'number_of_siblings'
+
+training:
+  cv_folds: 5
+  scoring_metric: 'neg_root_mean_squared_error'     # 'neg_mean_squared_error', 'neg_root_mean_squared_error', 'neg_mean_absolute_error', 'r2', 'max_error'
+  save_model: true
+  model_output_path: "models/trained_model.pkl"
+  tuning: false                               # false=no tuning, run model, true=tune then run model
+  select_feature: false                          # false=use all features, true=use selectFromModel features
+  drop_feature: true                           # drop features according to feature_selection -> drop_features
+  cross_validate: false                      # true=perform cross validation during training, false=skip cross validation
+
+feature_selection:
+  feature_selection_threshold: "mean"           # "median", "mean"
+  features_to_drop:                               # Manual select features to drop
+  #- 'number_of_siblings'
+  #- 'direct_admission'
+  #- 'cca'
+  #- 'learning_style'
+  #- 'gender'
+  #- 'tuition'
+  #- 'n_male'
+  #- 'n_female'
+  #- 'age'
+  #- 'hours_per_week'
+  #- 'attendance_rate'
+  #- 'mode_of_transport'
+  - 'bag_color'
+  #- 'total_sleep'
+  - 'sleep_time_sin'
+  - 'sleep_time_cos'
+  #- 'wake_time_sin'
+  #- 'wake_time_cos'
+
+tuning:
+  search_strategy: "random"                                 # "grid", "random"
+  n_iter: 20
+  n_jobs: -1
+  random_state: 42
+  hyperparameters:                              # Hyperparameters parameter grid for tuning
+    linear_regression:
+      fit_intercept: [true, false]
+      copy_X: [true, false]
+    random_forest:
+      #n_estimators: [100, 200, 300, 400]
+      #max_depth: [15, 20, 25, 30, null]
+      #min_samples_split: [2, 5, 10, 20]
+      #min_samples_leaf: [1, 2, 5, 10]
+      #max_features: [0.3, 0.5, 'sqrt', 'log2']
+      "n_estimators": [300, 500, 800, 1200]
+      "max_depth": [null, 20, 30, 40]
+      "min_samples_split": [2, 5, 10]
+      "min_samples_leaf": [1, 2]
+      "max_features": ["sqrt", "log2", 0.3, 0.5, 0.7, 1.0]
+      "bootstrap": [True]
+      "criterion": ["squared_error", "absolute_error"]
+      "max_samples": [null, 0.8, 0.9]
+      "random_state": [42]
+    lightgbm:
+      n_estimators: [100, 300, 500, 800]
+      learning_rate: [0.005, 0.01, 0.05, 0.1]
+      num_leaves: [31, 63, 127, 255]
+      max_depth: [-1, 5, 10, 15]
+      min_child_samples: [10, 20, 30, 50]
+      subsample: [0.6, 0.8, 1.0]              # aka bagging_fraction
+      colsample_bytree: [0.6, 0.8, 1.0]       # feature fraction
+      reg_alpha: [0.0, 0.1, 1.0]              # L1 regularization
+      reg_lambda: [0.0, 0.1, 1.0]             # L2 regularization
+      min_split_gain: [0.0, 0.1, 0.2]
+      bagging_freq: [0, 1]
+    xgboost:
+      n_estimators: [50, 100, 200, 300]
+      max_depth: [3, 6, 9, 10]
+      learning_rate: [0.01, 0.1, 0.2]
+      subsample: [0.8, 0.9, 1.0]
+      reg_alpha: [0, 0.1, 1]      # L1 regularization
+      reg_lambda: [0, 0.1, 1]       # L2 regularization (reg_lambda)
+
+# Optimized parameters for model training
+model:
+  algorithm: "linear_regression"                # "random_forest", "lightgbm", "xgboost", "linear_regression"
+  hyperparameters:
+    linear_regression:
+      fit_intercept: false
+      copy_X: true
+    random_forest:
+      n_estimators: 500
+      max_depth: 40
+      min_samples_split: 5
+      min_samples_leaf: 1
+      max_features: 0.8
+      criterion: 'squared_error'
+      bootstrap: True
+      random_state: 42
+    lightgbm:
+      n_estimators: 800
+      learning_rate: 0.05
+      num_leaves: 127
+      max_depth: 10
+      #min_child_samples: [10, 20, 30, 50]
+      subsample: 0.6              # aka bagging_fraction
+      colsample_bytree: 0.8      # feature fraction
+      reg_alpha: 0.1           # L1 regularization
+      reg_lambda: 1.0        # L2 regularization
+      min_split_gain: 0.2
+      bagging_freq: 0
+      random_state: 42
+    xgboost:
+      n_estimators: 250
+      max_depth: 6
+      learning_rate: 0.05
+      subsample: 0.9
+      reg_alpha: 1.5      # L1 regularization
+      reg_lambda: 1       # L2 regularization (reg_lambda)
+      random_state: 42
+
+
+evaluation:
+  save_reports: true
+  reports_path: "reports/"
+  metrics:
+    - 'neg_mean_squared_error'
+    - 'neg_root_mean_squared_error'
+    - 'neg_mean_absolute_error'
+    - 'r2'
+    - 'max_error'
